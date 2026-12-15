@@ -93,12 +93,11 @@ class StatusTest extends TestCase
         ?int $state = null,
         ?\Throwable $throwingLoadSelf = null
     ): Flag {
-        // Flag exposes getLastUpdate/getState only via __call → addMethods()
-        // is the only way to mock them with strict_types on.
-        $flag = $this->getMockBuilder(Flag::class)
+        // Flag exposes getLastUpdate/getState only via __call; FlagWithState writes them out
+        // so they can be mocked.
+        $flag = $this->getMockBuilder(FlagWithState::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['setReportFlagCode', 'loadSelf', 'getId'])
-            ->addMethods(['getLastUpdate', 'getState'])
+            ->onlyMethods(['setReportFlagCode', 'loadSelf', 'getId', 'getLastUpdate', 'getState'])
             ->getMock();
         $flag->method('setReportFlagCode')->willReturnSelf();
         if ($throwingLoadSelf !== null) {
